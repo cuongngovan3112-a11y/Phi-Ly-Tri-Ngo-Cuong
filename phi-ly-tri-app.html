@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phi Lý Trí — Predictably Irrational</title>
+<style>
+/* ===== RESET & BASE ===== */
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0f1923;--bg2:#162230;--bg3:#1c2e42;
+  --card:#1a2d40;--card-hover:#213a52;
+  --accent:#4da6ff;--accent2:#66b8ff;--accent-dim:#2a6db0;
+  --green:#4ecdc4;--red:#ff6b6b;--orange:#ffa94d;--yellow:#ffd43b;--purple:#b197fc;
+  --text:#e8edf2;--text2:#9ab0c6;--text3:#6a8298;
+  --border:#2a3f55;
+  --radius:12px;--radius-sm:8px;
+  --shadow:0 4px 24px rgba(0,0,0,.3);
+  --transition:all .3s cubic-bezier(.4,0,.2,1);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;min-height:100vh}
+a{color:var(--accent);text-decoration:none}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* ===== HEADER ===== */
+.header{background:linear-gradient(135deg,#0a1420,#162a3e 50%,#0f2035);padding:28px 20px 20px;text-align:center;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;backdrop-filter:blur(10px)}
+.header h1{font-size:1.6em;font-weight:700;letter-spacing:.5px;background:linear-gradient(135deg,var(--accent),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px}
+.header .tagline{font-size:.85em;color:var(--text2);font-style:italic;max-width:500px;margin:0 auto}
+
+/* ===== NAV TABS ===== */
+.nav{display:flex;gap:4px;padding:12px 12px 0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;background:var(--bg)}
+.nav::-webkit-scrollbar{display:none}
+.nav-btn{flex-shrink:0;padding:10px 16px;border:none;background:transparent;color:var(--text3);font-size:.78em;font-weight:600;border-radius:var(--radius-sm) var(--radius-sm) 0 0;cursor:pointer;transition:var(--transition);white-space:nowrap;border-bottom:2px solid transparent}
+.nav-btn.active{color:var(--accent);background:var(--bg2);border-bottom-color:var(--accent)}
+.nav-btn:hover:not(.active){color:var(--text2);background:var(--bg2)}
+
+/* ===== MAIN CONTAINER ===== */
+.main{max-width:800px;margin:0 auto;padding:20px 16px 100px}
+.tab-content{display:none;animation:fadeUp .4s ease}
+.tab-content.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===== CARDS ===== */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:16px;transition:var(--transition)}
+.card:hover{border-color:var(--accent-dim);transform:translateY(-2px);box-shadow:var(--shadow)}
+.card-title{font-size:1.1em;font-weight:700;color:var(--accent);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.card-subtitle{font-size:.82em;color:var(--text3);margin-bottom:12px;font-style:italic}
+.card p,.card li{font-size:.9em;color:var(--text2);margin-bottom:8px}
+.card strong{color:var(--text)}
+
+/* ===== SECTION HEADERS ===== */
+.section-header{margin-bottom:20px}
+.section-header h2{font-size:1.3em;font-weight:700;color:var(--text);margin-bottom:6px}
+.section-header p{font-size:.88em;color:var(--text2)}
+
+/* ===== BIAS LIST ===== */
+.bias-nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.bias-chip{padding:8px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;font-size:.78em;color:var(--text2);cursor:pointer;transition:var(--transition)}
+.bias-chip.active,.bias-chip:hover{background:var(--accent-dim);color:#fff;border-color:var(--accent)}
+
+.bias-detail{display:none;animation:fadeUp .3s ease}
+.bias-detail.active{display:block}
+
+.experiment-box{background:var(--bg2);border-left:3px solid var(--accent);padding:16px;border-radius:0 var(--radius-sm) var(--radius-sm) 0;margin:12px 0}
+.experiment-box .label{font-size:.72em;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+
+.reallife-box{background:var(--bg2);border-left:3px solid var(--green);padding:16px;border-radius:0 var(--radius-sm) var(--radius-sm) 0;margin:12px 0}
+.reallife-box .label{font-size:.72em;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+
+/* ===== QUIZ / DIAGNOSIS ===== */
+.quiz-option{display:block;width:100%;padding:14px 18px;margin:8px 0;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text2);font-size:.88em;text-align:left;cursor:pointer;transition:var(--transition)}
+.quiz-option:hover{border-color:var(--accent);color:var(--text);background:var(--bg3)}
+.quiz-option.selected-correct{border-color:var(--green);background:rgba(78,205,196,.1);color:var(--green)}
+.quiz-option.selected-wrong{border-color:var(--red);background:rgba(255,107,107,.1);color:var(--red)}
+.quiz-option.highlight-correct{border-color:var(--green);background:rgba(78,205,196,.08)}
+.quiz-option:disabled{cursor:default;opacity:.85}
+
+.feedback-box{padding:18px;border-radius:var(--radius-sm);margin-top:14px;font-size:.88em;line-height:1.7;animation:fadeUp .3s ease}
+.feedback-box.correct{background:rgba(78,205,196,.1);border:1px solid rgba(78,205,196,.3);color:var(--green)}
+.feedback-box.wrong{background:rgba(255,107,107,.08);border:1px solid rgba(255,107,107,.3);color:var(--text2)}
+.feedback-box strong{color:var(--text)}
+.feedback-title{font-weight:700;margin-bottom:6px;font-size:.95em}
+
+/* ===== FLASHCARD ===== */
+.flashcard-container{perspective:1000px;margin:20px auto;max-width:500px}
+.flashcard{position:relative;width:100%;min-height:260px;cursor:pointer;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.4,0,.2,1)}
+.flashcard.flipped{transform:rotateY(180deg)}
+.flashcard-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--radius);padding:30px 24px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.flashcard-front{background:linear-gradient(135deg,var(--card),var(--bg3));border:1px solid var(--border)}
+.flashcard-back{background:linear-gradient(135deg,#1a3a4a,#162a3e);border:1px solid var(--accent-dim);transform:rotateY(180deg)}
+.flashcard-front p{font-size:1em;color:var(--text);line-height:1.7}
+.flashcard-back .bias-name{font-size:.78em;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.flashcard-back p{font-size:.9em;color:var(--text2);line-height:1.7}
+.flash-hint{font-size:.72em;color:var(--text3);margin-top:12px}
+.flash-nav{display:flex;justify-content:center;gap:12px;margin-top:16px}
+.flash-nav button{padding:10px 24px;border:1px solid var(--border);background:var(--card);color:var(--text2);border-radius:var(--radius-sm);cursor:pointer;font-size:.85em;transition:var(--transition)}
+.flash-nav button:hover{border-color:var(--accent);color:var(--accent)}
+.flash-counter{text-align:center;font-size:.8em;color:var(--text3);margin-top:10px}
+
+/* ===== ACTION CARDS ===== */
+.action-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:12px}
+.action-card .action-title{font-weight:700;color:var(--orange);font-size:.95em;margin-bottom:8px}
+.action-card .action-bias{font-size:.72em;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+.action-card p{font-size:.88em;color:var(--text2)}
+
+/* ===== MISUNDERSTANDING ===== */
+.myth-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:14px}
+.myth-label{display:inline-block;padding:3px 10px;border-radius:4px;font-size:.7em;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+.myth-label.wrong{background:rgba(255,107,107,.15);color:var(--red)}
+.myth-label.right{background:rgba(78,205,196,.15);color:var(--green)}
+
+/* ===== PROGRESS ===== */
+.progress-bar{width:100%;height:4px;background:var(--bg2);border-radius:2px;margin:12px 0;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:2px;transition:width .5s ease}
+
+/* ===== BUTTONS ===== */
+.btn{padding:10px 22px;border:none;border-radius:var(--radius-sm);font-size:.85em;font-weight:600;cursor:pointer;transition:var(--transition)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-1px)}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text2)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ===== QUOTE ===== */
+.core-quote{text-align:center;padding:30px 20px;margin:20px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.core-quote blockquote{font-size:1.05em;color:var(--text);font-style:italic;line-height:1.8;max-width:550px;margin:0 auto}
+.core-quote cite{display:block;margin-top:10px;font-size:.8em;color:var(--text3);font-style:normal}
+
+/* ===== SCORE BADGE ===== */
+.score-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:20px;font-size:.8em;color:var(--text2);margin-bottom:16px}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:600px){
+  .header h1{font-size:1.3em}
+  .main{padding:14px 12px 80px}
+  .card{padding:18px}
+  .nav-btn{padding:8px 12px;font-size:.72em}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <h1>🧠 Phi Lý Trí</h1>
+  <p class="tagline">Predictably Irrational — Hành trình nhận diện sự phi lý có thể dự đoán trong mỗi quyết định</p>
+</div>
+
+<!-- NAV -->
+<div class="nav" id="nav">
+  <button class="nav-btn active" onclick="showTab('insights')">📖 Hiệu Ứng</button>
+  <button class="nav-btn" onclick="showTab('diagnosis')">🔬 Tự Chẩn Đoán</button>
+  <button class="nav-btn" onclick="showTab('quiz')">🎯 Tình Huống</button>
+  <button class="nav-btn" onclick="showTab('flashcards')">🃏 Flashcards</button>
+  <button class="nav-btn" onclick="showTab('actions')">⚡ Thiết Kế Lại</button>
+  <button class="nav-btn" onclick="showTab('myths')">💡 Hiểu Lầm</button>
+</div>
+
+<!-- ===== TAB 1: INSIGHTS ===== -->
+<div class="main">
+<div class="tab-content active" id="tab-insights">
+  <div class="core-quote">
+    <blockquote>"Con người không phi lý ngẫu nhiên.<br>Chúng ta phi lý theo những khuôn mẫu có thể dự đoán được."</blockquote>
+    <cite>— Dan Ariely, Predictably Irrational</cite>
+  </div>
+
+  <div class="section-header">
+    <h2>Các Hiệu Ứng Phi Lý</h2>
+    <p>Chọn một hiệu ứng để khám phá thí nghiệm, cơ chế và ví dụ thực tế từ sách.</p>
+  </div>
+
+  <div class="bias-nav" id="biasNav"></div>
+  <div id="biasContent"></div>
+</div>
+
+<!-- ===== TAB 2: SELF-DIAGNOSIS ===== -->
+<div class="tab-content" id="tab-diagnosis">
+  <div class="section-header">
+    <h2>🔬 Tự Chẩn Đoán Phi Lý</h2>
+    <p>Trả lời trực giác — đừng suy nghĩ quá lâu. Sau đó xem bạn đã rơi vào bias nào.</p>
+  </div>
+  <div class="score-badge" id="diagScore">Hoàn thành: 0 / <span id="diagTotal">0</span></div>
+  <div id="diagContent"></div>
+</div>
+
+<!-- ===== TAB 3: SCENARIO QUIZ ===== -->
+<div class="tab-content" id="tab-quiz">
+  <div class="section-header">
+    <h2>🎯 Quiz Tình Huống</h2>
+    <p>Tình huống thực tế — Feedback ngay lập tức — Logic hành vi theo sách.</p>
+  </div>
+  <div class="score-badge" id="quizScore">Đúng: 0 / <span id="quizTotal">0</span></div>
+  <div class="progress-bar"><div class="progress-fill" id="quizProgress" style="width:0%"></div></div>
+  <div id="quizContent"></div>
+</div>
+
+<!-- ===== TAB 4: FLASHCARDS ===== -->
+<div class="tab-content" id="tab-flashcards">
+  <div class="section-header">
+    <h2>🃏 Flashcards</h2>
+    <p>Mặt trước: tình huống đời sống. Mặt sau: bias + giải thích. Chạm để lật.</p>
+  </div>
+  <div class="flashcard-container">
+    <div class="flashcard" id="flashcard" onclick="flipCard()">
+      <div class="flashcard-face flashcard-front">
+        <p id="flashFront"></p>
+        <span class="flash-hint">Chạm để lật</span>
+      </div>
+      <div class="flashcard-face flashcard-back">
+        <div class="bias-name" id="flashBias"></div>
+        <p id="flashBack"></p>
+      </div>
+    </div>
+  </div>
+  <div class="flash-counter" id="flashCounter"></div>
+  <div class="flash-nav">
+    <button onclick="prevCard()">← Trước</button>
+    <button onclick="nextCard()">Sau →</button>
+  </div>
+</div>
+
+<!-- ===== TAB 5: ACTIONS ===== -->
+<div class="tab-content" id="tab-actions">
+  <div class="section-header">
+    <h2>⚡ Thiết Kế Lại Hành Vi</h2>
+    <p>Không phải "hãy cẩn thận hơn". Mà là thay đổi môi trường, thiết kế cam kết trước, loại bỏ cám dỗ.</p>
+  </div>
+  <div id="actionsContent"></div>
+</div>
+
+<!-- ===== TAB 6: MYTHS ===== -->
+<div class="tab-content" id="tab-myths">
+  <div class="section-header">
+    <h2>💡 Hiểu Lầm Phổ Biến</h2>
+    <p>Những sai lầm tư duy mà Dan Ariely đã chỉ ra — và sự thật theo nghiên cứu trong sách.</p>
+  </div>
+  <div id="mythsContent"></div>
+</div>
+</div>
+
+<script>
+/* ================================================================
+   DATA — Bám sát nội dung sách "Predictably Irrational" Dan Ariely
+   ================================================================ */
+
+const BIASES = [
+  {
+    id:'relativity', name:'So Sánh Tương Đối',
+    bookCh:'The Truth About Relativity',
+    icon:'⚖️',
+    experiment:'Ariely cho sinh viên MIT chọn giữa 3 gói đăng ký tạp chí The Economist: (A) Online — $59, (B) Print — $125, (C) Print + Online — $125. Hầu hết chọn C vì B làm nó trông "hời". Khi bỏ phương án B (mồi nhử), đa số chuyển sang chọn A.',
+    why:'Chúng ta không đánh giá giá trị tuyệt đối. Chúng ta luôn so sánh tương đối giữa các lựa chọn có sẵn. Một phương án "mồi nhử" vô dụng có thể thay đổi hoàn toàn quyết định.',
+    reallife:'Khi mua laptop, cửa hàng đặt 3 mức giá: 15 triệu, 25 triệu, 24 triệu (kèm quà). Bạn chọn cái 24 triệu vì nó "rẻ hơn" 25 triệu — dù bạn chỉ cần cái 15 triệu.'
+  },
+  {
+    id:'free', name:'Sức Hút Của Miễn Phí',
+    bookCh:'The Cost of Zero Cost',
+    icon:'🆓',
+    experiment:'Ariely bán kẹo Lindt (cao cấp) giá 15 cent và Hershey\'s Kiss giá 1 cent. Đa số chọn Lindt. Khi giảm cả hai 1 cent (Lindt 14 cent, Kiss miễn phí), đa số chuyển sang Kiss. Giá trị chênh lệch không đổi, nhưng "miễn phí" tạo ra sức hút phi lý.',
+    why:'Con số 0 không chỉ là một mức giá — nó là một cảm xúc. "Miễn phí" loại bỏ nỗi sợ mất mát, khiến ta bỏ qua phân tích lợi ích thực sự.',
+    reallife:'Bạn xếp hàng 30 phút để nhận một ly cà phê miễn phí trị giá 40.000đ — trong khi 30 phút đó bạn có thể kiếm được nhiều hơn.'
+  },
+  {
+    id:'norms', name:'Chuẩn Mực Xã Hội vs Thị Trường',
+    bookCh:'The Cost of Social Norms vs Market Norms',
+    icon:'🤝',
+    experiment:'Ariely nhờ người tham gia kéo hình trên máy tính. Nhóm 1 được trả $5, nhóm 2 được trả 50 cent, nhóm 3 làm miễn phí (giúp vui). Nhóm miễn phí làm việc chăm chỉ nhất, nhóm 50 cent ít nhất. Khi vào chuẩn thị trường, số tiền ít tạo cảm giác bị xúc phạm.',
+    why:'Có hai hệ thống song song: chuẩn xã hội (tình cảm, nghĩa vụ) và chuẩn thị trường (tiền bạc, trao đổi). Khi trộn lẫn — đặc biệt đưa tiền vào quan hệ xã hội — chuẩn xã hội biến mất và rất khó khôi phục.',
+    reallife:'Nhờ hàng xóm giúp chuyển nhà: OK. Đưa 50.000đ cảm ơn: bỗng trở thành xúc phạm. Tiền đã chuyển mối quan hệ từ xã hội sang thị trường.'
+  },
+  {
+    id:'procrastination', name:'Trì Hoãn & Tự Kiểm Soát',
+    bookCh:'The Problem of Procrastination and Self-Control',
+    icon:'⏰',
+    experiment:'Ariely chia sinh viên MIT thành 3 nhóm nộp bài: (1) Tự đặt deadline, (2) Deadline cuối kỳ duy nhất, (3) Deadline đều giữa kỳ. Nhóm 3 (bị ép deadline) đạt điểm cao nhất. Nhóm 1 khá hơn nhóm 2, nhưng nhiều người vẫn dồn bài đến gần hạn.',
+    why:'Chúng ta biết trì hoãn là sai, nhưng bản thân tương lai luôn "lạc quan" hơn bản thân hiện tại. Cơ chế pre-commitment — cam kết trước, ràng buộc bên ngoài — hiệu quả hơn ý chí.',
+    reallife:'Bạn tự nhủ "tuần sau bắt đầu ăn kiêng" — nhưng "tuần sau" không bao giờ đến. Hiệu quả hơn: đăng ký lớp gym trả trước 6 tháng.'
+  },
+  {
+    id:'expectations', name:'Sức Mạnh Kỳ Vọng',
+    bookCh:'The Effect of Expectations',
+    icon:'🎭',
+    experiment:'Ariely cho sinh viên MIT uống bia có thêm giấm. Nhóm biết trước có giấm thì nói dở. Nhóm không biết thì nói ngon. Nhóm được nói sau khi uống thì vẫn thấy ngon. Kỳ vọng đã thay đổi trải nghiệm thực tế — không chỉ cách diễn đạt.',
+    why:'Kỳ vọng không chỉ ảnh hưởng đến đánh giá — chúng thay đổi cảm nhận vật lý thực sự. Não bộ xử lý thông tin qua bộ lọc kỳ vọng trước khi ta "cảm nhận".',
+    reallife:'Bạn uống cà phê được giới thiệu "đặc biệt nhập từ Ethiopia" thì thấy thơm hơn ly cà phê bình thường — dù cùng một loại.'
+  },
+  {
+    id:'price', name:'Sức Mạnh Của Giá',
+    bookCh:'The Power of Price',
+    icon:'💊',
+    experiment:'Ariely thử nghiệm giả dược (placebo): Một nhóm được nói viên thuốc giá $2.50, nhóm khác nói giá 10 cent. Cả hai là đường. Nhóm thuốc "đắt" báo cáo giảm đau nhiều hơn đáng kể. Giá cao = kỳ vọng hiệu quả cao = hiệu quả thực sự cao hơn.',
+    why:'Giá không chỉ là tín hiệu chất lượng — nó thực sự thay đổi hiệu quả trải nghiệm thông qua cơ chế kỳ vọng. Đây là hiệu ứng placebo được khuếch đại bởi giá.',
+    reallife:'Viên vitamin 500.000đ/hộp khiến bạn "cảm thấy khỏe hơn" so với viên 50.000đ — dù thành phần giống nhau.'
+  },
+  {
+    id:'ownership', name:'Hiệu Ứng Sở Hữu',
+    bookCh:'The Case for Ownership / Virtual Ownership',
+    icon:'🏠',
+    experiment:'Ariely nghiên cứu sinh viên Duke có vé xem bóng rổ. Người có vé đòi bán tối thiểu $2.400. Người muốn mua chỉ sẵn sàng trả $175. Cùng chiếc vé, cùng trận đấu — nhưng sở hữu tạo ra giá trị cảm nhận gấp 14 lần.',
+    why:'Khi sở hữu thứ gì, ta gắn cảm xúc và danh tính vào nó. Ta cũng tập trung vào mất mát (bán đi) hơn là thu được. "Sở hữu ảo" (dùng thử, đặt giữ) cũng kích hoạt hiệu ứng này.',
+    reallife:'Bạn dùng thử Netflix 1 tháng miễn phí. Đến ngày hết hạn, bạn cảm thấy "mất" nó — và đăng ký trả tiền dù ban đầu không định.'
+  },
+  {
+    id:'options', name:'Giữ Quá Nhiều Lựa Chọn',
+    bookCh:'Keeping Doors Open (The Effect of Options)',
+    icon:'🚪',
+    experiment:'Ariely tạo game máy tính với 3 cánh cửa, mỗi cửa cho tiền ngẫu nhiên khi click. Khi một cửa sắp biến mất nếu không click, người chơi liên tục click cửa đó dù nó cho ít tiền nhất — chỉ để "giữ lựa chọn mở".',
+    why:'Chúng ta sợ mất lựa chọn hơn sợ mất giá trị. Nỗi sợ đóng cánh cửa khiến ta phung phí nguồn lực chỉ để giữ mọi option mở — ngay cả khi chúng vô giá trị.',
+    reallife:'Bạn đăng ký 5 khóa học online, không hoàn thành khóa nào — vì sợ "bỏ lỡ" nếu chỉ chọn một.'
+  },
+  {
+    id:'arousal', name:'Ảnh Hưởng Của Cảm Xúc Mạnh',
+    bookCh:'The Influence of Arousal',
+    icon:'🔥',
+    experiment:'Ariely cho sinh viên Berkeley trả lời câu hỏi về quyết định đạo đức/tình dục trong 2 trạng thái: bình tĩnh và kích thích. Trong trạng thái kích thích, họ đánh giá các hành vi rủi ro/phi đạo đức cao hơn đáng kể so với lúc bình tĩnh — dù cùng một người.',
+    why:'Chúng ta không thể dự đoán chính xác hành vi của mình khi ở trạng thái cảm xúc khác. "Bản thân nóng" và "bản thân lạnh" gần như hai người khác nhau.',
+    reallife:'Lúc no bạn thề sẽ ăn kiêng. Lúc đói đi qua quán ăn — mọi cam kết biến mất. Bạn đã đánh giá thấp sức mạnh của trạng thái cảm xúc.'
+  },
+  {
+    id:'dishonesty', name:'Sự Không Trung Thực',
+    bookCh:'The Context of Our Character (Dishonesty)',
+    icon:'🎭',
+    experiment:'Ariely cho sinh viên làm bài test toán và tự chấm điểm. Khi có cơ hội gian lận (tự báo cáo), gần như ai cũng gian lận — nhưng chỉ một chút. Không ai gian lận tối đa. Khi dùng token thay tiền mặt, gian lận tăng gấp đôi.',
+    why:'Đa số người không gian lận "tối đa" vì cần duy trì hình ảnh bản thân trung thực. Nhưng ai cũng gian lận "vừa đủ" ở mức không làm tổn thương self-image. Khi xa tiền mặt (dùng thẻ, token), ranh giới đạo đức mờ hơn.',
+    reallife:'Bạn không bao giờ ăn cắp 10.000đ từ hộp tiền công ty. Nhưng bạn sẵn sàng mang bút, giấy note về nhà — cùng giá trị, nhưng "cảm giác" khác.'
+  },
+  {
+    id:'context', name:'Kiến Trúc Quyết Định',
+    bookCh:'Context & Decision Architecture',
+    icon:'🏗️',
+    experiment:'Xuyên suốt sách, Ariely chứng minh rằng cách trình bày lựa chọn (framing) thay đổi quyết định — từ thí nghiệm The Economist, đến giả dược, đến gian lận. Không phải "con người ngu" mà là "bối cảnh điều khiển".',
+    why:'Quyết định của ta không xảy ra trong chân không — chúng bị định hình bởi cách lựa chọn được trình bày, thứ tự xuất hiện, và mặc định có sẵn. Hiểu điều này = có thể thiết kế lại môi trường.',
+    reallife:'Công ty đặt "đăng ký bảo hiểm" làm mặc định (opt-out) thay vì yêu cầu đăng ký (opt-in) — tỷ lệ tham gia tăng từ 40% lên trên 90%.'
+  }
+];
+
+/* ----- SELF DIAGNOSIS SCENARIOS ----- */
+const DIAGNOSIS = [
+  {
+    title:'Bạn đang mua áo khoác...',
+    scenario:'Bạn thấy 3 chiếc áo khoác:\n• A: Áo thường — 800.000đ\n• B: Áo da cao cấp — 3.500.000đ\n• C: Áo da cao cấp (mẫu cũ) — 3.400.000đ\nBạn chọn cái nào?',
+    options:['A — 800.000đ','B — 3.500.000đ','C — 3.400.000đ'],
+    biasIdx:[null, null, null],
+    feedback:'Nếu bạn chọn C: Bạn vừa rơi vào <strong>hiệu ứng so sánh tương đối</strong>. Phương án B là "mồi nhử" — nó làm C trông "hời" dù bạn có thể chỉ cần A. Dan Ariely gọi đây là decoy effect — chính thí nghiệm The Economist.\n\nNếu bạn chọn A: Tốt! Bạn không bị ảnh hưởng bởi mồi nhử. Nhưng hãy thành thật — bạn có so sánh B và C trước khi quyết định không? Nếu có, bias vẫn đang hoạt động.\n\nNếu bạn chọn B: Bạn đang trả giá cao nhất và không được lợi gì so với C. Khả năng cao bạn đang dùng giá làm tín hiệu chất lượng.',
+    bias:'So Sánh Tương Đối (Decoy Effect)',
+    aha:true
+  },
+  {
+    title:'Deal cuối năm...',
+    scenario:'Cửa hàng có 2 ưu đãi:\n• Mua giày 1.200.000đ — tặng đôi tất trị giá 60.000đ\n• Mua giày 1.200.000đ — giảm 60.000đ (còn 1.140.000đ)\nBạn thấy deal nào hấp dẫn hơn?',
+    options:['Tặng tất miễn phí','Giảm 60.000đ'],
+    feedback:'Nếu bạn chọn "tặng tất miễn phí": Bạn vừa rơi vào <strong>sức hút của miễn phí</strong>. Cả hai deal có giá trị kinh tế giống nhau (60.000đ), nhưng từ "miễn phí" kích hoạt cảm xúc mạnh hơn. Ariely chứng minh: MIỄN PHÍ không chỉ là giá 0 — nó là một trạng thái cảm xúc đặc biệt khiến ta bỏ qua phân tích lý trí.\n\nNếu bạn chọn "giảm 60.000đ": Bạn đã phân tích đúng — giá trị giống nhau. Nhưng thử tự hỏi: bạn có cần thêm thời gian để suy nghĩ không? Sự do dự đó chính là bias đang hoạt động.',
+    bias:'Sức Hút Của Miễn Phí (Zero Price Effect)',
+    aha:true
+  },
+  {
+    title:'Nhờ bạn giúp việc...',
+    scenario:'Bạn nhờ một người bạn thân giúp chuyển nhà vào cuối tuần. Bạn sẽ:',
+    options:['Đưa 200.000đ cảm ơn','Mời ăn bữa tối ngon','Nói "Cảm ơn nhiều, lần sau mày cần gì tao giúp"'],
+    feedback:'Nếu bạn chọn "đưa 200.000đ": Bạn vừa phá vỡ <strong>chuẩn mực xã hội</strong>. Ariely chứng minh: khi đưa tiền vào quan hệ bạn bè, nó chuyển sang quan hệ thị trường — và bạn bè sẽ đánh giá 200.000đ là "rẻ" so với công sức. Kết quả: mối quan hệ bị tổn thương.\n\nNếu bạn chọn "mời ăn tối" hoặc "hứa giúp lại": Bạn giữ đúng chuẩn xã hội. Bữa ăn hoặc lời hứa có thể có giá trị kinh tế thấp hơn 200.000đ — nhưng trong hệ thống xã hội, nó giá trị hơn nhiều.\n\nBài học từ Ariely: <strong>Đừng bao giờ trộn lẫn tiền bạc vào quan hệ tình cảm.</strong>',
+    bias:'Chuẩn Mực Xã Hội vs Thị Trường',
+    aha:true
+  },
+  {
+    title:'Viên thuốc giảm đau...',
+    scenario:'Bạn bị đau đầu. Dược sĩ đưa 2 lựa chọn:\n• Viên A: Thương hiệu nổi tiếng — 80.000đ/vỉ\n• Viên B: Cùng hoạt chất, cùng hàm lượng — 15.000đ/vỉ\nBạn chọn viên nào?',
+    options:['Viên A — 80.000đ','Viên B — 15.000đ'],
+    feedback:'Nếu bạn chọn viên A: Bạn vừa rơi vào <strong>hiệu ứng giá cả</strong>. Ariely chứng minh viên giả dược đắt tiền giảm đau TỐT HƠN viên giả dược rẻ — dù cả hai chỉ là đường. Giá cao → kỳ vọng cao → não thực sự giảm đau nhiều hơn. Bạn không "ngu" — não bạn đang hoạt động đúng cơ chế.\n\nNếu bạn chọn viên B: Lý trí đúng! Nhưng Ariely cảnh báo: bạn có thể vô thức cảm thấy "kém hiệu quả" hơn — và điều đó có thể ảnh hưởng thực sự đến trải nghiệm giảm đau.',
+    bias:'Sức Mạnh Của Giá (Placebo & Pricing)',
+    aha:false
+  },
+  {
+    title:'Dùng thử 30 ngày...',
+    scenario:'Bạn dùng thử một app quản lý tài chính premium miễn phí 30 ngày. Sau 30 ngày bạn phải trả 99.000đ/tháng. Bạn thấy app cũng bình thường — có app miễn phí thay thế được. Bạn sẽ:',
+    options:['Hủy và dùng app miễn phí','Trả tiền tiếp vì đã quen'],
+    feedback:'Nếu bạn chọn "trả tiền tiếp": Bạn vừa rơi vào <strong>hiệu ứng sở hữu</strong>. Ariely chứng minh: chỉ cần "sở hữu" thứ gì (kể cả dùng thử), ta gán cho nó giá trị cao hơn thực tế. Nỗi sợ "mất" cái ta đang có mạnh hơn niềm vui "được" cái mới. Đây chính là lý do mọi công ty đều cho dùng thử miễn phí.\n\nNếu bạn chọn "hủy": Tốt! Nhưng thử tự hỏi — bạn có cảm thấy "tiếc" một chút không? Cảm giác tiếc đó chính là hiệu ứng sở hữu.',
+    bias:'Hiệu Ứng Sở Hữu (Endowment Effect)',
+    aha:true
+  },
+  {
+    title:'5 khóa học online...',
+    scenario:'Bạn đăng ký 5 khóa học online (đã trả tiền hết). Bạn chỉ có thời gian học tốt 2 khóa. Bạn sẽ:',
+    options:['Chọn 2 khóa quan trọng nhất, bỏ 3 khóa còn lại','Cố gắng học cả 5 dù biết sẽ không sâu'],
+    feedback:'Nếu bạn chọn "học cả 5": Bạn vừa rơi vào <strong>nỗi sợ đóng cánh cửa</strong>. Ariely chứng minh trong thí nghiệm game 3 cửa: người ta sẵn sàng mất tiền thật chỉ để giữ mọi lựa chọn mở — dù lựa chọn đó vô giá trị. Bạn sợ "bỏ lỡ" 3 khóa còn lại hơn là sợ học kém cả 5.\n\nNếu bạn chọn "2 khóa": Bạn đã vượt qua nỗi sợ đóng cánh cửa. Nhưng quá trình quyết định có khó khăn không? Sự khó khăn đó chính là bias đang kháng cự.',
+    bias:'Giữ Quá Nhiều Lựa Chọn Mở',
+    aha:true
+  }
+];
+
+/* ----- SCENARIO QUIZ ----- */
+const QUIZZES = [
+  {
+    q:'Một quán cà phê mới khai trương tặng 1 ly miễn phí. Bạn phải lái xe 20 phút qua đó. Bình thường bạn mua cà phê ở quán gần nhà 40.000đ. Theo Ariely, điều gì đang xảy ra?',
+    opts:[
+      'Bạn tiết kiệm 40.000đ — hoàn toàn hợp lý',
+      '"Miễn phí" khiến bạn bỏ qua chi phí thời gian + xăng xe',
+      'Bạn muốn thử quán mới — không liên quan đến bias'
+    ],
+    correct:1,
+    explain:'Ariely chứng minh: "miễn phí" tạo ra phản ứng cảm xúc khiến ta bỏ qua mọi chi phí ẩn. 20 phút lái xe + xăng có thể > 40.000đ, nhưng não bạn chỉ thấy "MIỄN PHÍ". Đây là Zero Price Effect.'
+  },
+  {
+    q:'Công ty tặng nhân viên hộp chocolate Tết trị giá 200.000đ. Năm sau đổi thành phong bì 200.000đ tiền mặt. Theo Ariely, nhân viên sẽ phản ứng thế nào?',
+    opts:[
+      'Vui hơn vì tiền mặt linh hoạt hơn',
+      'Giống nhau vì cùng giá trị',
+      'Thất vọng hơn vì quà tặng thuộc chuẩn xã hội, tiền thuộc chuẩn thị trường'
+    ],
+    correct:2,
+    explain:'Ariely chứng minh: hộp chocolate thuộc chuẩn xã hội (tình cảm, quan tâm). Phong bì tiền chuyển sang chuẩn thị trường — và 200.000đ bỗng cảm thấy "ít" khi được đo bằng tiền. Đừng bao giờ thay quà bằng tiền.'
+  },
+  {
+    q:'Bạn đấu giá TV trên mạng. Giá khởi điểm 5 triệu. Bạn đặt giá 5.5 triệu và dẫn đầu 2 ngày. Có người đặt 5.6 triệu. Bạn sẽ:',
+    opts:[
+      'Dừng lại — 5.6 triệu vượt ngân sách',
+      'Đặt 5.7 triệu — bạn đã "sở hữu" nó 2 ngày rồi',
+      'Tìm TV khác giá tốt hơn'
+    ],
+    correct:1,
+    explain:'Ariely giải thích "sở hữu ảo": chỉ cần dẫn đầu đấu giá, bạn đã cảm thấy TV là "của mình". Khi bị vượt giá, bạn cảm thấy bị "mất" — và sẵn sàng trả thêm để giữ. Đây là Virtual Ownership + Loss Aversion.'
+  },
+  {
+    q:'Bạn đặt mục tiêu tập gym 3 buổi/tuần vào đầu năm. Đến tháng 3, bạn gần như không đi. Theo Ariely, giải pháp hiệu quả nhất là:',
+    opts:[
+      'Tăng ý chí bằng cách đọc sách tạo động lực',
+      'Thiết kế cam kết trước: trả tiền PT, hẹn bạn tập cùng, đặt lịch cố định',
+      'Chuyển sang tập ở nhà cho tiện'
+    ],
+    correct:1,
+    explain:'Ariely chứng minh ý chí KHÔNG đáng tin (thí nghiệm deadline MIT). Giải pháp: pre-commitment devices — ràng buộc bên ngoài. Trả tiền PT = mất tiền nếu không đi. Hẹn bạn = áp lực xã hội. Lịch cố định = giảm quyết định.'
+  },
+  {
+    q:'Bạn lấy bút bi từ công ty về nhà dùng (trị giá 5.000đ). Nhưng bạn không bao giờ lấy 5.000đ từ hộp tiền lẻ của công ty. Theo Ariely, tại sao?',
+    opts:[
+      'Bút bi rẻ quá, không ai quan tâm',
+      'Khoảng cách với tiền mặt làm mờ ranh giới đạo đức',
+      'Đó không phải gian lận, ai cũng làm vậy'
+    ],
+    correct:1,
+    explain:'Ariely chứng minh: khi dùng token thay tiền mặt, gian lận tăng gấp đôi. Bút bi không "cảm thấy" như tiền — dù giá trị giống nhau. Càng xa tiền mặt, ranh giới đạo đức càng mờ. Đây là lý do gian lận thẻ tín dụng dễ hơn gian lận tiền mặt.'
+  },
+  {
+    q:'Hai quán phở cạnh nhau. Quán A: "Phở gia truyền 3 đời". Quán B: "Phở ngon giá rẻ". Bạn chưa ăn cả hai. Theo Ariely, quán nào bạn sẽ thấy ngon hơn?',
+    opts:[
+      'Quán nào ngon hơn thì thấy ngon hơn — khách quan',
+      'Quán A — vì kỳ vọng "gia truyền" thay đổi trải nghiệm thực sự',
+      'Tùy khẩu vị từng người'
+    ],
+    correct:1,
+    explain:'Ariely chứng minh trong thí nghiệm bia giấm: kỳ vọng thay đổi trải nghiệm VẬT LÝ, không chỉ đánh giá. Bạn thực sự cảm nhận phở quán A ngon hơn — không phải vì phở ngon hơn, mà vì não đã được "prime" bởi câu chuyện "gia truyền".'
+  },
+  {
+    q:'Bạn đang xem mua điện thoại. Cửa hàng A bán 10 triệu. Cửa hàng B cách 30 phút lái xe bán 9.5 triệu. Cùng lúc, bạn cũng cần mua ốp lưng: cửa hàng A bán 100.000đ, cửa hàng B bán 50.000đ. Bạn sẽ lái xe đến B để tiết kiệm cho món nào?',
+    opts:[
+      'Lái xe cho điện thoại (tiết kiệm 500.000đ)',
+      'Lái xe cho ốp lưng (tiết kiệm 50.000đ)',
+      'Lái xe cho cả hai'
+    ],
+    correct:0,
+    explain:'Nhiều người sẵn sàng lái 30 phút để tiết kiệm 50% cho ốp lưng (50.000đ) nhưng không lái 30 phút để tiết kiệm 5% cho điện thoại (500.000đ). Ariely chỉ ra: ta đánh giá tiết kiệm theo TỶ LỆ PHẦN TRĂM, không theo GIÁ TRỊ TUYỆT ĐỐI. 500.000đ > 50.000đ nhưng 5% "cảm thấy" ít hơn 50%.'
+  }
+];
+
+/* ----- FLASHCARDS ----- */
+const FLASHCARDS = [
+  {front:'Bạn luôn chọn size L vì nó "chỉ thêm 10.000đ" so với size M — dù bạn uống không hết.',bias:'So Sánh Tương Đối',back:'Bạn không đánh giá giá trị thực (bạn cần bao nhiêu) mà so sánh tương đối (thêm 10.000đ được nhiều hơn). Ariely: chúng ta luôn cần thứ gì đó để so sánh.'},
+  {front:'Bạn mua 3 cuốn sách vì "mua 2 tặng 1" — dù chỉ muốn 1 cuốn.',bias:'Sức Hút Của Miễn Phí',back:'Cuốn "miễn phí" có chi phí thực: tiền cuốn thứ 2 bạn không cần. Zero Price Effect khiến ta bỏ qua phân tích chi phí-lợi ích.'},
+  {front:'Bạn làm thêm giờ không lương cho sếp bạn quý. Nhưng nếu sếp trả 50.000đ/giờ, bạn từ chối.',bias:'Chuẩn Mực Xã Hội vs Thị Trường',back:'Làm vì tình cảm: chuẩn xã hội (giá trị = vô hạn). Trả 50.000đ: chuyển sang chuẩn thị trường (50.000đ = rẻ mạt). Ariely: một khi đưa tiền vào, không thể quay lại.'},
+  {front:'Bạn hứa "từ thứ Hai sẽ ăn kiêng" — nhưng thứ Hai nào cũng hoãn.',bias:'Trì Hoãn & Tự Kiểm Soát',back:'Bản thân hiện tại luôn đánh giá thấp cám dỗ tương lai. Ariely: pre-commitment (vứt đồ ăn vặt, đăng ký meal plan) hiệu quả hơn ý chí.'},
+  {front:'Bạn ăn ở nhà hàng 5 sao và thấy "ngon nhất đời" — dù đầu bếp nấu y hệt công thức quán bình dân.',bias:'Sức Mạnh Kỳ Vọng',back:'Không gian sang trọng, giá cao, phục vụ tốt → kỳ vọng cao → trải nghiệm vị giác THỰC SỰ thay đổi. Ariely: kỳ vọng thay đổi sinh lý, không chỉ tâm lý.'},
+  {front:'Bạn tin thuốc 500.000đ hiệu quả hơn thuốc 50.000đ — dù cùng hoạt chất.',bias:'Sức Mạnh Của Giá',back:'Hiệu ứng placebo + giá = kỳ vọng hiệu quả. Ariely chứng minh viên giả dược đắt giảm đau TỐT HƠN viên rẻ. Giá thay đổi sinh lý thực.'},
+  {front:'Bạn giữ đồ cũ trong kho 3 năm không dùng — nhưng không nỡ vứt.',bias:'Hiệu Ứng Sở Hữu',back:'Sở hữu = gắn cảm xúc + danh tính. Bạn định giá đồ của mình cao hơn thực tế. Ariely: vé bóng rổ sinh viên Duke — người có vé đòi $2.400, người mua chỉ trả $175.'},
+  {front:'Bạn lấy bút công ty về nhà mà không nghĩ gì. Nhưng bạn không bao giờ lấy tiền từ két.',bias:'Sự Không Trung Thực',back:'Khoảng cách với tiền mặt = ranh giới đạo đức mờ hơn. Ariely: dùng token thay tiền, gian lận tăng gấp đôi. Bút bi "không cảm thấy" như tiền.'},
+  {front:'Bạn giận dữ gửi tin nhắn nặng lời — rồi hối hận ngay sau khi bình tĩnh.',bias:'Ảnh Hưởng Của Cảm Xúc Mạnh',back:'"Bản thân nóng" quyết định khác "bản thân lạnh". Ariely: ta không thể dự đoán hành vi của mình trong trạng thái cảm xúc khác. Thiết kế: đặt delay 10 phút trước khi gửi.'},
+  {front:'Cafeteria đặt salad ở tầm mắt, pizza ở góc khuất → mọi người ăn healthy hơn.',bias:'Kiến Trúc Quyết Định',back:'Ariely: hành vi bị định hình bởi cách lựa chọn được trình bày. Không cần cấm pizza — chỉ cần thay đổi kiến trúc môi trường. Choice architecture > ý chí.'}
+];
+
+/* ----- ACTIONS ----- */
+const ACTIONS = [
+  {bias:'So Sánh Tương Đối',title:'Quyết định trước khi so sánh',desc:'Trước khi mua sắm, viết ra chính xác bạn CẦN gì và ngân sách bao nhiêu. Khi vào cửa hàng, chỉ nhìn vào tiêu chí đã định — không so sánh giữa các options mà cửa hàng trình bày. Ariely: đừng để phương án "mồi nhử" định nghĩa giá trị cho bạn.'},
+  {bias:'Sức Hút Của Miễn Phí',title:'Tính chi phí ẩn của "miễn phí"',desc:'Mỗi lần thấy "miễn phí", tự hỏi: "Mình đang trả gì? Thời gian? Dữ liệu cá nhân? Mua thêm thứ không cần?" Viết ra chi phí thực trước khi quyết định. Ariely: phần lớn thứ "miễn phí" có giá — chỉ không phải bằng tiền.'},
+  {bias:'Chuẩn Xã Hội vs Thị Trường',title:'Tách biệt hai hệ thống',desc:'Không đưa tiền vào quan hệ tình cảm. Nếu muốn cảm ơn bạn bè: mời ăn, tặng quà, hứa giúp lại — đừng đưa phong bì. Với nhân viên: nếu đang dùng chuẩn xã hội (loyalty, tình cảm), đừng đột ngột chuyển sang KPI tiền thưởng.'},
+  {bias:'Trì Hoãn',title:'Thiết kế cam kết trước (Pre-commitment)',desc:'Đừng dựa vào ý chí. Đặt deadline công khai (nói với bạn bè, đăng lên mạng). Trả tiền trước (gym, khóa học). Dùng app khóa mạng xã hội vào giờ làm việc. Ariely: ràng buộc bên ngoài hiệu quả hơn ý chí bên trong.'},
+  {bias:'Sức Mạnh Kỳ Vọng',title:'Thử "mù" trước khi đánh giá',desc:'Muốn biết thực sự thích gì? Thử blind test. Rót cà phê vào 3 ly giống nhau, không nhãn — nếm thử. Đọc bài viết không tên tác giả. Ariely: loại bỏ kỳ vọng = trải nghiệm chân thật hơn.'},
+  {bias:'Sức Mạnh Của Giá',title:'Tách giá khỏi kỳ vọng hiệu quả',desc:'Khi mua thuốc, mỹ phẩm, supplement: so sánh THÀNH PHẦN, không so sánh GIÁ. Đọc nhãn thay vì nhìn giá. Ariely chứng minh giá thay đổi hiệu quả thực sự (placebo) — biết điều này giúp bạn giảm ảnh hưởng.'},
+  {bias:'Hiệu Ứng Sở Hữu',title:'Áp dụng "Reverse Ownership Test"',desc:'Trước khi giữ/mua/gia hạn: tự hỏi "Nếu mình CHƯA có thứ này, mình có bỏ tiền mua không?" Nếu không → bỏ đi. Ariely: sở hữu tạo giá trị ảo. Reverse test loại bỏ bias sở hữu.'},
+  {bias:'Giữ Quá Nhiều Lựa Chọn',title:'Chủ động đóng cánh cửa',desc:'Mỗi tháng, review và CẮT BỎ: unsubscribe email, hủy đăng ký không dùng, từ chối dự án không ưu tiên. Ariely: chi phí giữ mọi option mở > chi phí mất vài option. Focus = tự do thực sự.'},
+  {bias:'Cảm Xúc Mạnh',title:'Thiết kế cho "bản thân nóng"',desc:'Viết email giận dữ → lưu draft, chờ 24h. Đặt giới hạn chi tiêu TRƯỚC khi đi mua sắm. Không đi siêu thị lúc đói. Ariely: đừng tin quyết định của bản thân khi đang trong trạng thái cảm xúc mạnh.'},
+  {bias:'Sự Không Trung Thực',title:'Rút ngắn khoảng cách với tiền mặt',desc:'Dùng tiền mặt thay thẻ cho chi tiêu hàng ngày — cảm giác "mất tiền" rõ ràng hơn. Khi nhìn đồ công ty: tự hỏi "Nếu đây là tiền mặt, mình có lấy không?" Ariely: khoảng cách với tiền mặt = khoảng cách với đạo đức.'},
+  {bias:'Kiến Trúc Quyết Định',title:'Thiết kế lại mặc định',desc:'Đặt mặc định = hành vi bạn muốn. Để trái cây trước mắt, cất bánh kẹo. Đặt app học ngoại ngữ ở màn hình chính, chuyển MXH vào folder. Ariely: không cần ý chí — chỉ cần thiết kế môi trường đúng.'}
+];
+
+/* ----- MYTHS ----- */
+const MYTHS = [
+  {
+    myth:'Tôi biết về bias → tôi miễn nhiễm',
+    truth:'Ariely chứng minh: ngay cả khi BIẾT về bias, ta vẫn bị ảnh hưởng. Trong thí nghiệm The Economist, sinh viên MIT — những người thông minh nhất — vẫn chọn theo mồi nhử. Biết ≠ tránh được. Giải pháp: thay đổi MÔI TRƯỜNG, không phải tăng "nhận thức".'
+  },
+  {
+    myth:'Con người cơ bản là lý trí — chỉ đôi khi sai lầm',
+    truth:'Sai. Ariely chứng minh: phi lý là MẶC ĐỊNH, không phải ngoại lệ. Mọi thí nghiệm trong sách đều cho thấy đa số người — không phải thiểu số — hành xử phi lý. Và quan trọng hơn: phi lý theo KHUÔN MẪU DỰ ĐOÁN ĐƯỢC, không phải ngẫu nhiên.'
+  },
+  {
+    myth:'Chỉ cần có nhiều thông tin hơn, tôi sẽ quyết định đúng',
+    truth:'Ariely cho thấy: thêm thông tin đôi khi làm tệ hơn. Trong thí nghiệm bia giấm, nhóm được thông tin TRƯỚC (biết có giấm) đánh giá sai hơn nhóm không biết. Thông tin sai thời điểm = kỳ vọng sai = trải nghiệm sai.'
+  },
+  {
+    myth:'Cảm xúc là kẻ thù của lý trí — cần loại bỏ',
+    truth:'Ariely không nói vậy. Ông chứng minh cảm xúc là MỘT PHẦN CỐ HỮU của quá trình quyết định — không thể loại bỏ. Giải pháp: không phải "diệt cảm xúc" mà là THIẾT KẾ môi trường để cảm xúc ít có cơ hội chi phối (pre-commitment, default settings).'
+  },
+  {
+    myth:'Nếu tôi gian lận, đó là vì tôi là người xấu',
+    truth:'Ariely chứng minh: ĐỪNG AI cũng gian lận một chút khi có cơ hội. Không phải vì "người xấu" — mà vì cơ chế tự biện minh (self-justification) cho phép ta gian lận vừa đủ mà vẫn giữ hình ảnh "tôi là người tốt". Giải pháp: thiết kế hệ thống giảm cơ hội gian lận, không phải thuyết giáo đạo đức.'
+  },
+  {
+    myth:'Thị trường tự do sẽ tự điều chỉnh vì người tiêu dùng lý trí',
+    truth:'Ariely phản bác kinh tế học cổ điển: nếu người tiêu dùng phi lý CÓ HỆ THỐNG (predictably irrational), thì thị trường không tự điều chỉnh — mà các công ty sẽ KHAI THÁC bias. "Miễn phí", "dùng thử", decoy pricing — đều là thiết kế dựa trên sự phi lý có thể dự đoán.'
+  }
+];
+
+/* ================================================================
+   RENDERING FUNCTIONS
+   ================================================================ */
+
+// --- Tab switching ---
+function showTab(name){
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  const btns=document.querySelectorAll('.nav-btn');
+  const tabMap=['insights','diagnosis','quiz','flashcards','actions','myths'];
+  const idx=tabMap.indexOf(name);
+  if(idx>=0&&btns[idx]) btns[idx].classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// --- INSIGHTS ---
+function renderInsights(){
+  const nav=document.getElementById('biasNav');
+  const content=document.getElementById('biasContent');
+  nav.innerHTML=BIASES.map((b,i)=>`<button class="bias-chip${i===0?' active':''}" onclick="showBias(${i})">${b.icon} ${b.name}</button>`).join('');
+  content.innerHTML=BIASES.map((b,i)=>`
+    <div class="bias-detail${i===0?' active':''}" id="bias-${i}">
+      <div class="card">
+        <div class="card-title">${b.icon} ${b.name}</div>
+        <div class="card-subtitle">${b.bookCh}</div>
+        <div class="experiment-box">
+          <div class="label">🔬 Thí nghiệm trong sách</div>
+          <p>${b.experiment}</p>
+        </div>
+        <div style="margin:16px 0">
+          <strong style="color:var(--orange)">Vì sao ta phi lý:</strong>
+          <p style="margin-top:6px">${b.why}</p>
+        </div>
+        <div class="reallife-box">
+          <div class="label">🌍 Ví dụ đời sống</div>
+          <p>${b.reallife}</p>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function showBias(idx){
+  document.querySelectorAll('.bias-chip').forEach((c,i)=>c.classList.toggle('active',i===idx));
+  document.querySelectorAll('.bias-detail').forEach((d,i)=>d.classList.toggle('active',i===idx));
+}
+
+// --- SELF DIAGNOSIS ---
+let diagDone=0;
+function renderDiagnosis(){
+  const el=document.getElementById('diagContent');
+  document.getElementById('diagTotal').textContent=DIAGNOSIS.length;
+  el.innerHTML=DIAGNOSIS.map((d,i)=>`
+    <div class="card" id="diag-${i}">
+      <div class="card-title">🧪 ${d.title}</div>
+      <p style="white-space:pre-line;margin-bottom:14px">${d.scenario}</p>
+      <div id="diag-opts-${i}">
+        ${d.options.map((o,j)=>`<button class="quiz-option" onclick="diagAnswer(${i},${j})">${o}</button>`).join('')}
+      </div>
+      <div id="diag-fb-${i}"></div>
+    </div>
+  `).join('');
+}
+
+function diagAnswer(qi,ai){
+  const d=DIAGNOSIS[qi];
+  const opts=document.querySelectorAll(`#diag-opts-${qi} .quiz-option`);
+  if(opts[0].disabled) return;
+  opts.forEach((o,i)=>{o.disabled=true; if(i===ai) o.classList.add('selected-wrong');});
+  const fb=document.getElementById(`diag-fb-${qi}`);
+  fb.innerHTML=`
+    <div class="feedback-box wrong">
+      <div class="feedback-title">🧠 ${d.bias}</div>
+      <p>${d.feedback}</p>
+      ${d.aha?'<p style="margin-top:10px;color:var(--yellow);font-weight:600">💡 Đây là hành vi phi lý CÓ THỂ DỰ ĐOÁN — và bạn vừa trải nghiệm nó.</p>':''}
+    </div>`;
+  diagDone++;
+  document.getElementById('diagScore').innerHTML=`Hoàn thành: ${diagDone} / ${DIAGNOSIS.length}`;
+}
+
+// --- QUIZ ---
+let quizCorrect=0, quizDone=0;
+function renderQuiz(){
+  const el=document.getElementById('quizContent');
+  document.getElementById('quizTotal').textContent=QUIZZES.length;
+  el.innerHTML=QUIZZES.map((q,i)=>`
+    <div class="card" id="quiz-${i}">
+      <div class="card-title">Câu ${i+1}</div>
+      <p style="margin-bottom:14px">${q.q}</p>
+      <div id="quiz-opts-${i}">
+        ${q.opts.map((o,j)=>`<button class="quiz-option" onclick="quizAnswer(${i},${j})">${o}</button>`).join('')}
+      </div>
+      <div id="quiz-fb-${i}"></div>
+    </div>
+  `).join('');
+}
+
+function quizAnswer(qi,ai){
+  const q=QUIZZES[qi];
+  const opts=document.querySelectorAll(`#quiz-opts-${qi} .quiz-option`);
+  if(opts[0].disabled) return;
+  const correct=ai===q.correct;
+  opts.forEach((o,i)=>{
+    o.disabled=true;
+    if(i===q.correct) o.classList.add(i===ai?'selected-correct':'highlight-correct');
+    else if(i===ai) o.classList.add('selected-wrong');
+  });
+  if(correct) quizCorrect++;
+  quizDone++;
+  document.getElementById('quizScore').innerHTML=`Đúng: ${quizCorrect} / ${QUIZZES.length}`;
+  document.getElementById('quizProgress').style.width=Math.round(quizDone/QUIZZES.length*100)+'%';
+  const fb=document.getElementById(`quiz-fb-${qi}`);
+  fb.innerHTML=`<div class="feedback-box ${correct?'correct':'wrong'}">
+    <div class="feedback-title">${correct?'✅ Chính xác!':'❌ Chưa đúng'}</div>
+    <p>${q.explain}</p>
+  </div>`;
+}
+
+// --- FLASHCARDS ---
+let flashIdx=0;
+function renderFlashcards(){
+  showFlash();
+}
+function showFlash(){
+  const f=FLASHCARDS[flashIdx];
+  document.getElementById('flashFront').textContent=f.front;
+  document.getElementById('flashBias').textContent=f.bias;
+  document.getElementById('flashBack').textContent=f.back;
+  document.getElementById('flashCounter').textContent=`${flashIdx+1} / ${FLASHCARDS.length}`;
+  document.getElementById('flashcard').classList.remove('flipped');
+}
+function flipCard(){document.getElementById('flashcard').classList.toggle('flipped')}
+function nextCard(){flashIdx=(flashIdx+1)%FLASHCARDS.length;showFlash()}
+function prevCard(){flashIdx=(flashIdx-1+FLASHCARDS.length)%FLASHCARDS.length;showFlash()}
+
+// --- ACTIONS ---
+function renderActions(){
+  document.getElementById('actionsContent').innerHTML=ACTIONS.map(a=>`
+    <div class="action-card">
+      <div class="action-bias">${a.bias}</div>
+      <div class="action-title">⚡ ${a.title}</div>
+      <p>${a.desc}</p>
+    </div>
+  `).join('');
+}
+
+// --- MYTHS ---
+function renderMyths(){
+  document.getElementById('mythsContent').innerHTML=MYTHS.map(m=>`
+    <div class="myth-card">
+      <span class="myth-label wrong">❌ Hiểu lầm</span>
+      <p style="font-weight:700;color:var(--text);margin-bottom:10px;font-size:.95em">"${m.myth}"</p>
+      <span class="myth-label right">✅ Sự thật theo sách</span>
+      <p style="font-size:.88em;color:var(--text2);margin-top:8px">${m.truth}</p>
+    </div>
+  `).join('');
+}
+
+/* ===== INIT ===== */
+renderInsights();
+renderDiagnosis();
+renderQuiz();
+renderFlashcards();
+renderActions();
+renderMyths();
+</script>
+</body>
+</html>
